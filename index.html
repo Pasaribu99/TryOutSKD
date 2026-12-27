@@ -23,7 +23,7 @@ section{border-radius:16px;box-shadow:0 8px 24px #1d5fbf14}button{border-radius:
 let token='',me,u,i=0,akhir,jam,tunda;
 const $=id=>document.getElementById(id),app=$('app');
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const API_URL='https://script.google.com/macros/s/AKfycbzfxXMRwY1VRCk2fKohaRbeO6-Zd_CRorIGEZYjiU2Oe28w8O3KCL3BlXjd3JCe6wa0ag/exec'; // berakhiran /exec
+const API_URL='https://script.google.com/macros/s/AKfycbzkqVeNW1skJ3pRvgNTBiAvetSjjw8f26go2IYOWg917I8TsuAyKjTMJFlyA8herfFkBw/exec'; // berakhiran /exec
 async function call(aksi,d){
   try{
     const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({aksi,d,token})});
