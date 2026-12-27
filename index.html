@@ -16,13 +16,14 @@ section{border-radius:16px;box-shadow:0 8px 24px #1d5fbf14}button{border-radius:
 .hero,.tiga{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:center}
 .tiga{align-items:stretch}.hero{padding:30px 0}h1{font-size:clamp(30px,5vw,48px);line-height:1.15;margin:0 0 12px}
 .contoh{transform:rotate(1.5deg)}.tiga section{border-top:5px solid #2f80ed}
+.gbr{display:block;max-width:100%;margin:8px 0}
 </style></head><body>
 <header><b>Tryout SKD CPNS</b><span id="info"></span></header><main id="app">Memuat…</main>
 <script>
 let token='',me,u,i=0,akhir,jam,tunda;
 const $=id=>document.getElementById(id),app=$('app');
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const API_URL='TEMPEL_URL_WEB_APP_DI_SINI'; // berakhiran /exec
+const API_URL='https://script.google.com/macros/s/AKfycbyCzKPQ6z2G5yOrAoMybsp5NRyXR47lIGmOpV0AQUIQvH61VeYWjwXZMU6FJqO-oxio2Q/exec'; // berakhiran /exec
 async function call(aksi,d){
   try{
     const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({aksi,d,token})});
@@ -66,7 +67,7 @@ function tik(){
 }
 function soal(){
   const q=u.soal[i];
-  app.innerHTML=`<div class="ujian"><section>Subtes <b>${e(q.subtes)}</b>, soal ${i+1} dari ${u.soal.length}<h3 style="white-space:pre-wrap">${e(q.q)}</h3>
+  app.innerHTML=`<div class="ujian"><section>Subtes <b>${e(q.subtes)}</b>, soal ${i+1} dari ${u.soal.length}<h3 style="white-space:pre-wrap">${e(q.q)}</h3>${gbr(q.g)}
   ${q.o.map((o,k)=>`<button class="opsi ${u.jawaban[q.id]===k?'on':''}" onclick="pilih(${k})"><b>${'ABCDE'[k]}</b>${e(o)}</button>`).join('')}
   <p><button class="alt" onclick="pindah(i-1)">Sebelumnya</button><button class="alt" onclick="ragu()">Ragu-ragu</button><button onclick="pindah(i+1)">Lanjut</button></p><small id="st"></small></section>
   <section>${u.soal.map((s,n)=>`<button class="no ${u.ragu[s.id]?'ragu':u.jawaban[s.id]!==undefined?'isi':''} ${n===i?'aktif':''}" onclick="pindah(${n})">${n+1}</button>`).join('')}
@@ -75,6 +76,7 @@ function soal(){
 function pindah(n){if(n>=0&&n<u.soal.length){i=n;soal()}}
 function pilih(k){u.jawaban[u.soal[i].id]=k;soal();simpan()}
 function ragu(){const id=u.soal[i].id;u.ragu[id]=!u.ragu[id];soal();simpan()}
+const gbr=u=>/^https:\/\//.test(u)?`<img class="gbr" src="${e(u)}" alt="Gambar soal" referrerpolicy="no-referrer">`:'';
 const data=()=>({id:u.id,jawaban:u.jawaban,ragu:u.ragu});
 function simpan(){clearTimeout(tunda);tunda=setTimeout(async()=>{await call('simpan',data());if($('st'))$('st').textContent='Jawaban tersimpan'},1500)}
 function confirmSelesai(b){if(b.dataset.ok)return kirim();b.dataset.ok=1;b.textContent='Klik lagi untuk mengakhiri'}
@@ -84,16 +86,16 @@ async function hasil(id){
   const h=await call('hasil',{id});$('info').textContent=me.nama;const max=Math.max(...h.grafik,1);
   app.innerHTML=`<section><h2>${e(h.lulus)} — total ${h.total}</h2>${['TWK','TIU','TKP'].map(k=>`<p>${k}: <b>${h[k]}</b> (ambang ${h.pg[k]}) ${h[k]>=h.pg[k]?'lolos':'belum lolos'}</p>`).join('')}<p>Peringkat ${h.rank} dari ${h.peserta}</p><button onclick="dash()">Ke dashboard</button></section>
   <section><h2>Perkembangan skor</h2>${h.grafik.map(v=>`<div class="bar" style="width:${v/max*100}%"></div>${v}`).join('')}</section>
-  <section><h2>Pembahasan</h2>${h.bahas.map((b,n)=>`<p><b>${n+1}. ${e(b.q)}</b><br>Jawaban Anda: ${b.jawab}. Kunci/bobot A–E: ${e(b.kunci)}<br>${e(b.ket)}</p>`).join('')}</section>`;
+  <section><h2>Pembahasan</h2>${h.bahas.map((b,n)=>`<p><b>${n+1}. ${e(b.q)}</b>${gbr(b.g)}<br>Jawaban Anda: ${b.jawab}. Kunci/bobot A–E: ${e(b.kunci)}<br>${e(b.ket)}</p>`).join('')}</section>`;
 }
-const KOLOM=['subtes','pertanyaan','A','B','C','D','E','kunci','pembahasan'];
+const KOLOM=['subtes','pertanyaan','A','B','C','D','E','kunci','pembahasan','gambar'];
 let daftar=[],edit='',paketEdit='';
 async function bank(cari=''){
   const r=await call('bank',{cari});daftar=r.soal;edit=paketEdit='';
   app.innerHTML=`<button class="alt" onclick="dash()">Kembali ke dashboard</button>
   <section><h2>Impor banyak soal</h2><p>Salin baris dari Excel (tanpa judul) dengan urutan kolom: ${KOLOM.join(', ')}.</p><textarea id="massal" rows="6"></textarea><button onclick="impor(this)">Impor soal</button></section>
   <section><h2 id="judul">Tambah satu soal</h2><select id="f_subtes"><option>TWK</option><option>TIU</option><option>TKP</option></select>
-  ${KOLOM.slice(1).map(k=>`<textarea id="f_${k}" rows="${k==='pertanyaan'?3:1}" placeholder="${k==='kunci'?'Kunci: huruf A-E, atau bobot TKP seperti 5,4,3,2,1':k}"></textarea>`).join('')}<button onclick="simpanSatu(this)">Simpan soal</button></section>
+  ${KOLOM.slice(1).map(k=>`<textarea id="f_${k}" rows="${k==='pertanyaan'?3:1}" placeholder="${k==='kunci'?'Kunci: huruf A-E, atau bobot TKP seperti 5,4,3,2,1':k}"></textarea>`).join('')}<p>Gambar soal (opsional): <input type="file" id="berkas" accept="image/*"></p><button onclick="simpanSatu(this)">Simpan soal</button></section>
   <section><h2>Bank soal</h2><p>${r.jumlah}</p><input id="cari" placeholder="Cari pertanyaan" value="${e(cari)}"><button onclick="bank($('cari').value)">Cari</button>
   ${daftar.map((q,n)=>`<p>${e(q.subtes)}: ${e(q.pertanyaan)} <button class="alt" onclick="ubah(${n})">Ubah</button><button class="alt" onclick="hapus(this,${n})">Hapus</button></p>`).join('')}</section>`;
 }
@@ -109,12 +111,18 @@ function baca(t){
   }
   return hasil;
 }
-async function kirimSoal(tombol,soal,id){
+async function kecilkan(file){
+  const img=await createImageBitmap(file),s=Math.min(1,1000/img.width),c=document.createElement('canvas');
+  c.width=img.width*s;c.height=img.height*s;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.9);
+}
+async function kirimSoal(tombol,soal,id,file){
   tombol.disabled=true;
-  try{const n=await call('simpanSoal',{soal,id});alert(n+' soal tersimpan.');bank()}finally{tombol.disabled=false}
+  try{const n=await call('simpanSoal',{soal,id,file});alert(n+' soal tersimpan.');bank()}finally{tombol.disabled=false}
 }
 function impor(b){kirimSoal(b,baca($('massal').value).map(r=>Object.fromEntries(KOLOM.map((k,n)=>[k,r[n]]))))}
-function simpanSatu(b){kirimSoal(b,[{paket_id:paketEdit,...Object.fromEntries(KOLOM.map(k=>[k,$('f_'+k).value]))}],edit)}
+async function simpanSatu(b){const f=$('berkas').files[0];kirimSoal(b,[{paket_id:paketEdit,...Object.fromEntries(KOLOM.map(k=>[k,$('f_'+k).value]))}],edit,f&&await kecilkan(f))}
 function ubah(n){const q=daftar[n];edit=q.id;paketEdit=q.paket_id;KOLOM.forEach(k=>$('f_'+k).value=q[k]);$('judul').textContent='Ubah soal';$('judul').scrollIntoView()}
 async function hapus(b,n){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Klik lagi untuk hapus';return}await call('hapusSoal',{id:daftar[n].id});bank()}
 landing();
