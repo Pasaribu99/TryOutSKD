@@ -1,96 +1,75 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulasi CAT SKD CPNS</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f6f9; color: #1f2937; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: #0f172a; color: #fff; }
-    .layout { display: grid; grid-template-columns: 1fr 280px; gap: 20px; max-width: 1120px; margin: 24px auto; padding: 0 16px; }
-    .card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-    .option { display: block; border: 1px solid #d1d5db; border-radius: 8px; padding: 12px; margin-top: 10px; cursor: pointer; }
-    .grid-nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
-    .nav-btn { padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; cursor: pointer; }
-    .nav-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
-    .actions { display: flex; justify-content: space-between; margin-top: 20px; }
-    button.primary { background: #2563eb; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
-  </style>
-</head>
-<body>
-  <header>
-    <div><strong>Tryout SKD CPNS</strong> · Subtes: <span id="subtes">TWK</span></div>
-    <div>Sisa Waktu: <strong id="timer">100:00</strong></div>
-  </header>
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap');
+body{margin:0;font:16px/1.5 'Atkinson Hyperlegible',sans-serif;background:#eef3f8;color:#152238}
+header{background:#14345c;color:#fff;padding:12px 20px;display:flex;justify-content:space-between}
+main{max-width:1040px;margin:auto;padding:20px}
+section{background:#fff;border:1px solid #c9d6e5;border-radius:6px;padding:16px;margin-bottom:14px}
+button,input{font:inherit;padding:9px 14px;border:1px solid #14345c;border-radius:4px;margin:3px}
+button{background:#14345c;color:#fff;cursor:pointer}button.alt{background:#fff;color:#14345c}
+.ujian{display:grid;grid-template-columns:1fr 280px;gap:14px}@media(max-width:700px){.ujian{grid-template-columns:1fr}}
+.opsi{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;color:inherit;border-color:#c9d6e5}
+.opsi b{flex:0 0 30px;height:30px;border:2px solid #14345c;border-radius:50%;display:grid;place-items:center}
+.opsi.on b{background:#152238;color:#fff}
+.no{width:42px;padding:6px 0;background:#fff;color:#152238}.no.isi{background:#1d7a4f;color:#fff}.no.ragu{background:#f2b705;color:#152238}.no.aktif{outline:3px solid #2f80ed}
+.bar{background:#2f80ed;height:14px;margin:4px 0}
+</style></head><body>
+<header><b>Tryout SKD CPNS</b><span id="info"></span></header><main id="app">Memuat…</main>
+<script>
+let token='',me,u,i=0,akhir,jam,tunda;
+const $=id=>document.getElementById(id),app=$('app');
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const call=(a,d)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(x=>{alert(x.message);no(x)}).api(a,d,token));
 
-  <main class="layout">
-    <section class="card">
-      <div id="soal-label">Soal 1 dari 110</div>
-      <h2 id="pertanyaan">Contoh butir soal akan tampil di sini.</h2>
-      <div id="opsi"></div>
-      <div class="actions">
-        <button id="prev">Sebelumnya</button>
-        <div>
-          <button id="ragu">Ragu-ragu</button>
-          <button class="primary" id="next">Simpan & Lanjut</button>
-        </div>
-      </div>
-    </section>
+async function landing(){
+  const p=await call('home');
+  app.innerHTML=`<section><h1>Latihan SKD seperti ujian aslinya</h1><p>TWK 30 soal, TIU 35 soal, TKP 45 soal. TWK dan TIU: benar 5, salah 0. TKP: bobot 1 sampai 5.</p>
+  ${p.map(x=>`<p><b>${e(x.nama)}</b> ${x.promo?'<mark>'+e(x.promo)+'</mark>':''} Rp${Number(x.harga).toLocaleString('id-ID')}, ${x.durasi_menit} menit</p>`).join('')}</section>
+  <section><h2>Masuk atau daftar</h2><input id="nama" placeholder="Nama (untuk daftar)"><input id="email" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><br>
+  <button onclick="auth('masuk')">Masuk</button><button class="alt" onclick="auth('daftar')">Daftar gratis</button></section>`;
+}
+async function auth(a){token=(await call(a,{nama:$('nama').value,email:$('email').value,password:$('pw').value})).token;dash()}
 
-    <aside class="card">
-      <strong>Navigasi Soal</strong>
-      <div class="grid-nav" id="nav"></div>
-    </aside>
-  </main>
+async function dash(){
+  clearInterval(jam);me=await call('me');$('info').textContent=me.nama;
+  app.innerHTML=`<section><h2>Kartu peserta</h2>${e(me.nama)}<br>Nomor: <b>${e(me.no)}</b><br>Kode ujian: <b>${e(me.kode)}</b></section>
+  <section><h2>Paket</h2><input id="kode" placeholder="Kode ujian"><input id="kupon" placeholder="Kupon"><input id="cat" placeholder="Nama pengirim transfer">
+  ${me.paket.map((p,n)=>`<p><b>${e(p.nama)}</b> (Rp${Number(p.harga).toLocaleString('id-ID')}) ${p.punya?`<button onclick="mulai(${n})">Mulai ujian</button>`:p.menunggu?'Menunggu konfirmasi admin':`<button onclick="beli(${n})">Beli paket</button>`}</p>`).join('')}</section>
+  <section><h2>Riwayat</h2>${me.riwayat.map(r=>`<p>${e(r.tgl)}, paket ${e(r.paket)}: ${r.status==='selesai'?`skor ${r.total} <button class="alt" onclick="hasil('${e(r.id)}')">Lihat hasil</button>`:'belum selesai'}</p>`).join('')||'Belum ada. Mulai tryout pertama Anda.'}</section>
+  ${me.admin?`<section><h2>Konfirmasi pembayaran</h2>${me.tagihan.map(t=>`<p>${e(t.email)}, Rp${t.total}, ${e(t.catatan)} <button onclick="konfirmasi('${e(t.id)}')">Tandai lunas</button></p>`).join('')||'Tidak ada tagihan.'}</section>`:''}`;
+}
+async function beli(n){const r=await call('beli',{paket:me.paket[n].id,kupon:$('kupon').value,catatan:$('cat').value});alert(r.total?'Transfer Rp'+r.total.toLocaleString('id-ID')+' ke rekening admin, lalu tunggu konfirmasi.':'Paket aktif.');dash()}
+async function konfirmasi(id){await call('konfirmasi',{id});dash()}
 
-  <script>
-    const questions = [
-      { subtes: "TWK", q: "Nilai utama dalam pengamalan sila ke-3 adalah...", opts: ["Persatuan", "Keadilan", "Musyawarah", "Kemanusiaan", "Kemandirian"] },
-      { subtes: "TKP", q: "Saat antrean layanan membeludak, sikap Anda...", opts: ["Mengatur alur & memberi info", "Tetap melayani sesuai giliran", "Meminta rekan membantu", "Menunggu instruksi atasan", "Mengabaikan keluhan"] }
-    ];
-    let idx = 0, seconds = 100 * 60;
-    const answers = {};
+async function mulai(n){
+  u=await call('mulai',{paket:me.paket[n].id,kode:$('kode').value});i=0;akhir=Date.now()+u.sisa*1000;
+  soal();clearInterval(jam);jam=setInterval(tik,1000);tik();
+}
+function tik(){
+  const s=Math.max(0,Math.round((akhir-Date.now())/1000));
+  $('info').textContent='Sisa waktu '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  if(!s){clearInterval(jam);kirim()}
+}
+function soal(){
+  const q=u.soal[i];
+  app.innerHTML=`<div class="ujian"><section>Subtes <b>${e(q.subtes)}</b>, soal ${i+1} dari ${u.soal.length}<h3 style="white-space:pre-wrap">${e(q.q)}</h3>
+  ${q.o.map((o,k)=>`<button class="opsi ${u.jawaban[q.id]===k?'on':''}" onclick="pilih(${k})"><b>${'ABCDE'[k]}</b>${e(o)}</button>`).join('')}
+  <p><button class="alt" onclick="pindah(i-1)">Sebelumnya</button><button class="alt" onclick="ragu()">Ragu-ragu</button><button onclick="pindah(i+1)">Lanjut</button></p><small id="st"></small></section>
+  <section>${u.soal.map((s,n)=>`<button class="no ${u.ragu[s.id]?'ragu':u.jawaban[s.id]!==undefined?'isi':''} ${n===i?'aktif':''}" onclick="pindah(${n})">${n+1}</button>`).join('')}
+  <p>Hijau: dijawab. Kuning: ragu. Putih: belum.</p><button onclick="confirmSelesai(this)">Selesai ujian</button></section></div>`;
+}
+function pindah(n){if(n>=0&&n<u.soal.length){i=n;soal()}}
+function pilih(k){u.jawaban[u.soal[i].id]=k;soal();simpan()}
+function ragu(){const id=u.soal[i].id;u.ragu[id]=!u.ragu[id];soal();simpan()}
+const data=()=>({id:u.id,jawaban:u.jawaban,ragu:u.ragu});
+function simpan(){clearTimeout(tunda);tunda=setTimeout(async()=>{await call('simpan',data());if($('st'))$('st').textContent='Jawaban tersimpan'},1500)}
+function confirmSelesai(b){if(b.dataset.ok)return kirim();b.dataset.ok=1;b.textContent='Klik lagi untuk mengakhiri'}
+async function kirim(){clearInterval(jam);clearTimeout(tunda);await call('selesai',data());hasil(u.id)}
 
-    function render() {
-      const item = questions[idx];
-      document.getElementById("subtes").textContent = item.subtes;
-      document.getElementById("soal-label").textContent = `Soal ${idx + 1} dari 110`;
-      document.getElementById("pertanyaan").textContent = item.q;
-      const opsiEl = document.getElementById("opsi");
-      opsiEl.innerHTML = "";
-      item.opts.forEach((opt, i) => {
-        const label = document.createElement("label");
-        label.className = "option";
-        label.innerHTML = `<input type="radio" name="ans" ${answers[idx] === i ? "checked" : ""}> ${String.fromCharCode(65 + i)}. ${opt}`;
-        label.onchange = () => { answers[idx] = i; renderNav(); };
-        opsiEl.appendChild(label);
-      });
-      renderNav();
-    }
-
-    function renderNav() {
-      const nav = document.getElementById("nav");
-      nav.innerHTML = "";
-      questions.forEach((_, i) => {
-        const b = document.createElement("button");
-        b.className = "nav-btn" + (i === idx ? " active" : "");
-        b.textContent = i + 1;
-        b.onclick = () => { idx = i; render(); };
-        nav.appendChild(b);
-      });
-    }
-
-    document.getElementById("prev").onclick = () => { if (idx > 0) { idx--; render(); } };
-    document.getElementById("next").onclick = () => { if (idx < questions.length - 1) { idx++; render(); } };
-    setInterval(() => {
-      if (seconds <= 0) return;
-      seconds--;
-      const m = String(Math.floor(seconds / 60)).padStart(2, "0");
-      const s = String(seconds % 60).padStart(2, "0");
-      document.getElementById("timer").textContent = `${m}:${s}`;
-    }, 1000);
-
-    render();
-  </script>
-</body>
-</html>
+async function hasil(id){
+  const h=await call('hasil',{id});$('info').textContent=me.nama;const max=Math.max(...h.grafik,1);
+  app.innerHTML=`<section><h2>${e(h.lulus)} — total ${h.total}</h2>${['TWK','TIU','TKP'].map(k=>`<p>${k}: <b>${h[k]}</b> (ambang ${h.pg[k]}) ${h[k]>=h.pg[k]?'lolos':'belum lolos'}</p>`).join('')}<p>Peringkat ${h.rank} dari ${h.peserta}</p><button onclick="dash()">Ke dashboard</button></section>
+  <section><h2>Perkembangan skor</h2>${h.grafik.map(v=>`<div class="bar" style="width:${v/max*100}%"></div>${v}`).join('')}</section>
+  <section><h2>Pembahasan</h2>${h.bahas.map((b,n)=>`<p><b>${n+1}. ${e(b.q)}</b><br>Jawaban Anda: ${b.jawab}. Kunci/bobot A–E: ${e(b.kunci)}<br>${e(b.ket)}</p>`).join('')}</section>`;
+}
+landing();
+</script></body></html>
