@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><style>
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tryout SKD CPNS</title><style>
 @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap');
 body{margin:0;font:16px/1.5 'Atkinson Hyperlegible',sans-serif;background:#eef3f8;color:#152238}
 header{background:#14345c;color:#fff;padding:12px 20px;display:flex;justify-content:space-between}
@@ -18,7 +18,15 @@ button{background:#14345c;color:#fff;cursor:pointer}button.alt{background:#fff;c
 let token='',me,u,i=0,akhir,jam,tunda;
 const $=id=>document.getElementById(id),app=$('app');
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const call=(a,d)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(x=>{alert(x.message);no(x)}).api(a,d,token));
+const API_URL='https://script.google.com/macros/s/AKfycbyAzXS7UgWqJFIii5S5rN9Xx94Tt6-etMu9DUTHtlOOXhDzrHKg-rlwnFGEBunFl4LBMA/exec'; // berakhiran /exec
+async function call(aksi,d){
+  try{
+    const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({aksi,d,token})});
+    const j=await r.json();
+    if(!j.ok)throw new Error(j.error);
+    return j.data;
+  }catch(x){alert(x.message);throw x}
+}
 
 async function landing(){
   const p=await call('home');
