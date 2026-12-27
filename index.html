@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tryout SKD CPNS</title><style>
 @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap');
-body{margin:0;font:16px/1.5 'Atkinson Hyperlegible',sans-serif;background:#eef3f8;color:#152238}
-header{background:#14345c;color:#fff;padding:12px 20px;display:flex;justify-content:space-between}
+body{margin:0;font:16px/1.5 'Atkinson Hyperlegible',sans-serif;background:radial-gradient(#b9d6f5 1px,transparent 1px) 0 0/22px 22px,linear-gradient(160deg,#eaf5ff,#fff 45%,#d6eaff) fixed;color:#152238;min-height:100vh}
+header{position:sticky;top:0;background:#fff;color:#14345c;box-shadow:0 2px 12px #14345c1a;padding:12px 20px;display:flex;justify-content:space-between}
 main{max-width:1040px;margin:auto;padding:20px}
 section{background:#fff;border:1px solid #c9d6e5;border-radius:6px;padding:16px;margin-bottom:14px}
-button,input{font:inherit;padding:9px 14px;border:1px solid #14345c;border-radius:4px;margin:3px}
+textarea,select{font:inherit;width:100%;box-sizing:border-box;padding:8px;margin:3px 0}button,input{font:inherit;padding:9px 14px;border:1px solid #14345c;border-radius:4px;margin:3px}
 button{background:#14345c;color:#fff;cursor:pointer}button.alt{background:#fff;color:#14345c}
 .ujian{display:grid;grid-template-columns:1fr 280px;gap:14px}@media(max-width:700px){.ujian{grid-template-columns:1fr}}
 .opsi{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;color:inherit;border-color:#c9d6e5}
@@ -12,13 +12,17 @@ button{background:#14345c;color:#fff;cursor:pointer}button.alt{background:#fff;c
 .opsi.on b{background:#152238;color:#fff}
 .no{width:42px;padding:6px 0;background:#fff;color:#152238}.no.isi{background:#1d7a4f;color:#fff}.no.ragu{background:#f2b705;color:#152238}.no.aktif{outline:3px solid #2f80ed}
 .bar{background:#2f80ed;height:14px;margin:4px 0}
+section{border-radius:16px;box-shadow:0 8px 24px #1d5fbf14}button{border-radius:10px}
+.hero,.tiga{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:center}
+.tiga{align-items:stretch}.hero{padding:30px 0}h1{font-size:clamp(30px,5vw,48px);line-height:1.15;margin:0 0 12px}
+.contoh{transform:rotate(1.5deg)}.tiga section{border-top:5px solid #2f80ed}
 </style></head><body>
 <header><b>Tryout SKD CPNS</b><span id="info"></span></header><main id="app">Memuat…</main>
 <script>
 let token='',me,u,i=0,akhir,jam,tunda;
 const $=id=>document.getElementById(id),app=$('app');
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const API_URL='https://script.google.com/macros/s/AKfycbyAzXS7UgWqJFIii5S5rN9Xx94Tt6-etMu9DUTHtlOOXhDzrHKg-rlwnFGEBunFl4LBMA/exec'; // berakhiran /exec
+const API_URL='TEMPEL_URL_WEB_APP_DI_SINI'; // berakhiran /exec
 async function call(aksi,d){
   try{
     const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({aksi,d,token})});
@@ -30,9 +34,12 @@ async function call(aksi,d){
 
 async function landing(){
   const p=await call('home');
-  app.innerHTML=`<section><h1>Latihan SKD seperti ujian aslinya</h1><p>TWK 30 soal, TIU 35 soal, TKP 45 soal. TWK dan TIU: benar 5, salah 0. TKP: bobot 1 sampai 5.</p>
-  ${p.map(x=>`<p><b>${e(x.nama)}</b> ${x.promo?'<mark>'+e(x.promo)+'</mark>':''} Rp${Number(x.harga).toLocaleString('id-ID')}, ${x.durasi_menit} menit</p>`).join('')}</section>
-  <section><h2>Masuk atau daftar</h2><input id="nama" placeholder="Nama (untuk daftar)"><input id="email" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><br>
+  app.innerHTML=`<div class="hero"><div><h1>Siapkan diri lulus SKD CPNS</h1><p>Simulasi CAT dengan soal acak di setiap percobaan, skor langsung keluar, dan pembahasan.</p>
+  <button onclick="$('akun').scrollIntoView({behavior:'smooth'})">Mulai tryout gratis</button></div>
+  <section class="contoh"><small>Contoh soal TIU</small><p><b>Lanjutan deret 3, 6, 12, 24, ...</b></p>${['30','36','48','60'].map((o,k)=>`<div class="opsi ${k===2?'on':''}" style="padding:6px;border:1px solid #c9d6e5;border-radius:10px;margin:6px 0"><b>${'ABCD'[k]}</b>${o}</div>`).join('')}</section></div>
+  <div class="tiga">${[['Wawasan Kebangsaan',30,65],['Intelegensi Umum',35,80],['Karakteristik Pribadi',45,166]].map(s=>`<section><h3>${s[0]}</h3>${s[1]} soal, ambang batas ${s[2]}</section>`).join('')}</div>
+  <h2>Pilih paket</h2><div class="tiga">${p.map(x=>`<section>${x.promo?'<mark>'+e(x.promo)+'</mark>':''}<h3>${e(x.nama)}</h3><h2>Rp${Number(x.harga).toLocaleString('id-ID')}</h2>${x.durasi_menit} menit</section>`).join('')}</div>
+  <section id="akun"><h2>Masuk atau daftar</h2><input id="nama" placeholder="Nama (untuk daftar)"><input id="email" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><br>
   <button onclick="auth('masuk')">Masuk</button><button class="alt" onclick="auth('daftar')">Daftar gratis</button></section>`;
 }
 async function auth(a){token=(await call(a,{nama:$('nama').value,email:$('email').value,password:$('pw').value})).token;dash()}
@@ -43,7 +50,7 @@ async function dash(){
   <section><h2>Paket</h2><input id="kode" placeholder="Kode ujian"><input id="kupon" placeholder="Kupon"><input id="cat" placeholder="Nama pengirim transfer">
   ${me.paket.map((p,n)=>`<p><b>${e(p.nama)}</b> (Rp${Number(p.harga).toLocaleString('id-ID')}) ${p.punya?`<button onclick="mulai(${n})">Mulai ujian</button>`:p.menunggu?'Menunggu konfirmasi admin':`<button onclick="beli(${n})">Beli paket</button>`}</p>`).join('')}</section>
   <section><h2>Riwayat</h2>${me.riwayat.map(r=>`<p>${e(r.tgl)}, paket ${e(r.paket)}: ${r.status==='selesai'?`skor ${r.total} <button class="alt" onclick="hasil('${e(r.id)}')">Lihat hasil</button>`:'belum selesai'}</p>`).join('')||'Belum ada. Mulai tryout pertama Anda.'}</section>
-  ${me.admin?`<section><h2>Konfirmasi pembayaran</h2>${me.tagihan.map(t=>`<p>${e(t.email)}, Rp${t.total}, ${e(t.catatan)} <button onclick="konfirmasi('${e(t.id)}')">Tandai lunas</button></p>`).join('')||'Tidak ada tagihan.'}</section>`:''}`;
+  ${me.admin?`<button onclick="bank()">Kelola bank soal</button><section><h2>Konfirmasi pembayaran</h2>${me.tagihan.map(t=>`<p>${e(t.email)}, Rp${t.total}, ${e(t.catatan)} <button onclick="konfirmasi('${e(t.id)}')">Tandai lunas</button></p>`).join('')||'Tidak ada tagihan.'}</section>`:''}`;
 }
 async function beli(n){const r=await call('beli',{paket:me.paket[n].id,kupon:$('kupon').value,catatan:$('cat').value});alert(r.total?'Transfer Rp'+r.total.toLocaleString('id-ID')+' ke rekening admin, lalu tunggu konfirmasi.':'Paket aktif.');dash()}
 async function konfirmasi(id){await call('konfirmasi',{id});dash()}
@@ -79,5 +86,36 @@ async function hasil(id){
   <section><h2>Perkembangan skor</h2>${h.grafik.map(v=>`<div class="bar" style="width:${v/max*100}%"></div>${v}`).join('')}</section>
   <section><h2>Pembahasan</h2>${h.bahas.map((b,n)=>`<p><b>${n+1}. ${e(b.q)}</b><br>Jawaban Anda: ${b.jawab}. Kunci/bobot A–E: ${e(b.kunci)}<br>${e(b.ket)}</p>`).join('')}</section>`;
 }
+const KOLOM=['subtes','pertanyaan','A','B','C','D','E','kunci','pembahasan'];
+let daftar=[],edit='',paketEdit='';
+async function bank(cari=''){
+  const r=await call('bank',{cari});daftar=r.soal;edit=paketEdit='';
+  app.innerHTML=`<button class="alt" onclick="dash()">Kembali ke dashboard</button>
+  <section><h2>Impor banyak soal</h2><p>Salin baris dari Excel (tanpa judul) dengan urutan kolom: ${KOLOM.join(', ')}.</p><textarea id="massal" rows="6"></textarea><button onclick="impor(this)">Impor soal</button></section>
+  <section><h2 id="judul">Tambah satu soal</h2><select id="f_subtes"><option>TWK</option><option>TIU</option><option>TKP</option></select>
+  ${KOLOM.slice(1).map(k=>`<textarea id="f_${k}" rows="${k==='pertanyaan'?3:1}" placeholder="${k==='kunci'?'Kunci: huruf A-E, atau bobot TKP seperti 5,4,3,2,1':k}"></textarea>`).join('')}<button onclick="simpanSatu(this)">Simpan soal</button></section>
+  <section><h2>Bank soal</h2><p>${r.jumlah}</p><input id="cari" placeholder="Cari pertanyaan" value="${e(cari)}"><button onclick="bank($('cari').value)">Cari</button>
+  ${daftar.map((q,n)=>`<p>${e(q.subtes)}: ${e(q.pertanyaan)} <button class="alt" onclick="ubah(${n})">Ubah</button><button class="alt" onclick="hapus(this,${n})">Hapus</button></p>`).join('')}</section>`;
+}
+function baca(t){
+  const hasil=[];let baris=[],sel='',kutip=false;
+  t=t.replace(/\r/g,'')+'\n';
+  for(let n=0;n<t.length;n++){
+    const c=t[n];
+    if(kutip){if(c!=='"')sel+=c;else if(t[n+1]==='"'){sel+='"';n++}else kutip=false}
+    else if(c==='"'&&!sel)kutip=true;
+    else if(c==='\t'||c==='\n'){baris.push(sel);sel='';if(c==='\n'){if(baris.join('').trim())hasil.push(baris);baris=[]}}
+    else sel+=c;
+  }
+  return hasil;
+}
+async function kirimSoal(tombol,soal,id){
+  tombol.disabled=true;
+  try{const n=await call('simpanSoal',{soal,id});alert(n+' soal tersimpan.');bank()}finally{tombol.disabled=false}
+}
+function impor(b){kirimSoal(b,baca($('massal').value).map(r=>Object.fromEntries(KOLOM.map((k,n)=>[k,r[n]]))))}
+function simpanSatu(b){kirimSoal(b,[{paket_id:paketEdit,...Object.fromEntries(KOLOM.map(k=>[k,$('f_'+k).value]))}],edit)}
+function ubah(n){const q=daftar[n];edit=q.id;paketEdit=q.paket_id;KOLOM.forEach(k=>$('f_'+k).value=q[k]);$('judul').textContent='Ubah soal';$('judul').scrollIntoView()}
+async function hapus(b,n){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Klik lagi untuk hapus';return}await call('hapusSoal',{id:daftar[n].id});bank()}
 landing();
 </script></body></html>
